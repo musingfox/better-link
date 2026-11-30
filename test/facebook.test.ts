@@ -74,7 +74,7 @@ test("lookalike hosts and other platforms are not facebook posts", async () => {
 test("facebook source names no tracking parameter and no fix-service domain", async () => {
   const text = await Bun.file(new URL("../src/facebook.ts", import.meta.url)).text();
   expect(text).not.toMatch(/fbclid|igsh|img_index|utm_|rdid|share_url/);
-  expect(text).not.toMatch(/fixupx\.com|tnktok\.com|bskx\.app|vxreddit\.com|phixiv\.net|fixthreads\.seria\.moe/);
+  expect(text).not.toMatch(/fixupx\.com|tnktok\.com|bskx\.app|vxreddit\.com|phixiv\.net/);
   const root = new URL("../src/", import.meta.url);
   const tracking = /fbclid|igsh|img_index|utm_/;
   const trackingHits: string[] = [];

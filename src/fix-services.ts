@@ -23,10 +23,6 @@ const FIX_SERVICE_BY_HOST = new Map<string, string>([
   ["pixiv.net", "phixiv.net"],
   ["www.pixiv.net", "phixiv.net"],
   ["touch.pixiv.net", "phixiv.net"],
-  ["threads.net", "fixthreads.seria.moe"],
-  ["www.threads.net", "fixthreads.seria.moe"],
-  ["threads.com", "fixthreads.seria.moe"],
-  ["www.threads.com", "fixthreads.seria.moe"],
 ]);
 
 export function fixServiceUrl(url: URL): URL | null {
