@@ -10,7 +10,7 @@ Instagram and Facebook links pasted into Discord or Telegram often show no previ
 
 - Strips tracking parameters and expands Instagram / Facebook `/share/` short links.
 - For Instagram posts and Facebook posts and videos, fetches the data itself and serves an og preview page. For multi-image posts you can pick which image to show.
-- For X / Twitter, TikTok, Bluesky, Reddit, Pixiv and Threads, hands crawlers off to existing fix services.
+- For X / Twitter, TikTok, Bluesky, Reddit and Pixiv, hands crawlers off to existing fix services; Threads crawlers go to the original post, whose own preview shows the content.
 
 It offers two modes: clean the URL only, or also get a share link that embeds properly. See below.
 
@@ -43,7 +43,8 @@ curl 'https://link.example/?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20%3Fs%3D2
 Returns a link on the better-link domain. When a chat app's crawler fetches it, better-link answers depending on the platform:
 
 - Instagram posts, Facebook posts and videos: the Worker fetches the post itself and returns og / twitter card HTML. For multi-image Instagram posts, append `/<n>` to pick the n-th image (1-based).
-- X / Twitter, TikTok, Bluesky, Reddit, Pixiv, Threads: 302 to an existing fix service that renders the embed.
+- X / Twitter, TikTok, Bluesky, Reddit, Pixiv: 302 to an existing fix service that renders the embed.
+- Threads: 302 to the cleaned original post.
 - Everything else: 302 to the cleaned original URL, so no better preview than the original.
 
 Regular browsers always get a 302 to the cleaned original URL and never see an intermediate page. If fetching or parsing fails, crawlers also get that 302: the worst case is a missing preview, never an error page.
@@ -70,7 +71,7 @@ curl 'https://link.example/?iv=<rhash>&url=https%3A%2F%2Fwww.instagram.com%2Fp%2
 # https://t.me/iv?url=https%3A%2F%2Flink.example%2Fwww.instagram.com%2Fp%2FABC%2F&rhash=<rhash>
 ```
 
-Only Instagram and Facebook links are wrapped; other links come back as the plain share link, because their previews come from fix services that your template does not cover. A `t.me/iv` link is for Telegram only: other chat apps show it with an empty Telegram preview.
+Only Instagram and Facebook links are wrapped; other links come back as the plain share link, because their previews come from fix services or the original site, which your template does not cover. A `t.me/iv` link is for Telegram only: other chat apps show it with an empty Telegram preview.
 
 ## Endpoints
 
