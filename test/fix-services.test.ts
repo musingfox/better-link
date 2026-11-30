@@ -26,10 +26,6 @@ const HOSTS: Array<[host: string, service: string]> = [
   ["pixiv.net", "phixiv.net"],
   ["www.pixiv.net", "phixiv.net"],
   ["touch.pixiv.net", "phixiv.net"],
-  ["threads.net", "fixthreads.seria.moe"],
-  ["www.threads.net", "fixthreads.seria.moe"],
-  ["threads.com", "fixthreads.seria.moe"],
-  ["www.threads.com", "fixthreads.seria.moe"],
 ];
 
 for (const [host, service] of HOSTS) {
@@ -86,6 +82,7 @@ const UNLISTED = [
   "https://www.facebook.com/reel/1016339268064528",
   "https://www.youtube.com/watch?v=abc",
   "https://www.bsky.app/profile/x/post/y",
+  "https://www.threads.com/@zuck/post/CuP48CiS5sx",
   "https://fixupx.com/jack/status/20",
   "https://box.com/x",
   "https://evil.x.com/a",

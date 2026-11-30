@@ -600,12 +600,12 @@ test("a discord crawler on pixiv is redirected to the fix service", async () => 
   expect(res.headers.get("location")).toBe("https://phixiv.net/en/artworks/150105774");
 });
 
-test("a discord crawler on threads is redirected to the fix service", async () => {
-  const res = await call("https://bl.example/www.threads.com/@zuck/post/CuP48CiS5sx", {
+test("a discord crawler on threads is redirected to the cleaned original post", async () => {
+  const res = await call("https://bl.example/www.threads.com/@zuck/post/CuP48CiS5sx?xmt=abc", {
     "User-Agent": DISCORD,
   });
   expect(res.status).toBe(302);
-  expect(res.headers.get("location")).toBe("https://fixthreads.seria.moe/@zuck/post/CuP48CiS5sx");
+  expect(res.headers.get("location")).toBe("https://www.threads.com/@zuck/post/CuP48CiS5sx");
 });
 
 test("a telegram crawler keeps the functional query on the fix service", async () => {

@@ -7,7 +7,6 @@ const DOMAINS = [
   "bskx.app",
   "vxreddit.com",
   "phixiv.net",
-  "fixthreads.seria.moe",
 ];
 
 const TABLE_FILE = "fix-services.ts";
@@ -36,7 +35,7 @@ async function srcTree(): Promise<Record<string, string>> {
   return files;
 }
 
-const allSix = DOMAINS.join("\n");
+const allDomains = DOMAINS.join("\n");
 
 function missingAll(tableFile: string): string[] {
   return DOMAINS.map((domain) => `${domain} missing from ${tableFile}`);
@@ -50,7 +49,7 @@ test("a domain copied into another source file is a violation", () => {
   expect(
     violations(
       {
-        [TABLE_FILE]: allSix,
+        [TABLE_FILE]: allDomains,
         "index.ts": 'const d = "fixupx.com";',
       },
       TABLE_FILE,
@@ -73,7 +72,7 @@ test("domain matching ignores case", () => {
   expect(
     violations(
       {
-        [TABLE_FILE]: allSix,
+        [TABLE_FILE]: allDomains,
         "index.ts": "FIXUPX.COM",
       },
       TABLE_FILE,
@@ -85,7 +84,7 @@ test("a dot in a domain is a literal character", () => {
   expect(
     violations(
       {
-        [TABLE_FILE]: allSix,
+        [TABLE_FILE]: allDomains,
         "index.ts": "fixupxXcom",
       },
       TABLE_FILE,

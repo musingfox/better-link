@@ -10,7 +10,7 @@ Instagram 和 Facebook 的連結貼到 Discord、Telegram 常常沒有預覽，�
 
 - 清掉追蹤碼，展開 Instagram / Facebook 的 `/share/` 短連結。
 - 對 Instagram 貼文與 Facebook 貼文、影片，由 Worker 自己抓資料產生 og 預覽頁，多圖貼文可指定第幾張。
-- 對 X / Twitter、TikTok、Bluesky、Reddit、Pixiv、Threads，把爬蟲轉給現成的修正服務。
+- 對 X / Twitter、TikTok、Bluesky、Reddit、Pixiv，把爬蟲轉給現成的修正服務；Threads 的爬蟲直接轉到原貼文，由原站的預覽顯示內容。
 
 提供兩種模式：只清理網址，或另外產生能正常 embed 的分享連結，見下方說明。
 
@@ -43,7 +43,8 @@ curl 'https://link.example/?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20%3Fs%3D2
 回傳 better-link 網域下的連結。聊天軟體的爬蟲來抓時，依平台回應：
 
 - Instagram 貼文、Facebook 貼文與影片：Worker 自己抓貼文，回 og / twitter card HTML。Instagram 多圖貼文可在網址後加 `/<n>` 指定第 n 張（1 起算）。
-- X / Twitter、TikTok、Bluesky、Reddit、Pixiv、Threads：302 到現成的修正服務，由它產生 embed。
+- X / Twitter、TikTok、Bluesky、Reddit、Pixiv：302 到現成的修正服務，由它產生 embed。
+- Threads：302 到清理後的原貼文。
 - 其他網站：302 回清理後的原網址，預覽不會比原網址好。
 
 一般瀏覽器一律 302 回清理後的原網址，不會看到中間頁。抓取或解析失敗時爬蟲也拿到同一個 302：最差情況是沒有預覽，而不是錯誤頁。
@@ -70,7 +71,7 @@ curl 'https://link.example/?iv=<rhash>&url=https%3A%2F%2Fwww.instagram.com%2Fp%2
 # https://t.me/iv?url=https%3A%2F%2Flink.example%2Fwww.instagram.com%2Fp%2FABC%2F&rhash=<rhash>
 ```
 
-只有 Instagram 和 Facebook 的連結會被包起來；其他連結照樣回傳一般分享連結，因為它們的預覽來自修正服務，你的模板套不上去。`t.me/iv` 連結只適合在 Telegram 裡用：其他聊天軟體只會顯示一個空白的 Telegram 預覽。
+只有 Instagram 和 Facebook 的連結會被包起來；其他連結照樣回傳一般分享連結，因為它們的預覽來自修正服務或原站，你的模板套不上去。`t.me/iv` 連結只適合在 Telegram 裡用：其他聊天軟體只會顯示一個空白的 Telegram 預覽。
 
 ## 端點
 
