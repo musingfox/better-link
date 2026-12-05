@@ -1726,7 +1726,45 @@ test("a facebook reel with no user agent does not fetch", async () => {
   }
 });
 
-test("a crawler on a facebook share short link does not fetch", async () => {
+test("a crawler on an instagram share short link gets the og page of the expanded post", async () => {
+  const html = await Bun.file(new URL("./fixtures/instagram/embed-DOBXTYNklfi.html", import.meta.url)).text();
+  const app = createWorker({ cache: () => fakeCache().cache });
+  const spy = spyOn(globalThis, "fetch").mockImplementation((async (input: string) =>
+    input.includes("/share/")
+      ? redirectTo("https://www.instagram.com/p/DOBXTYNklfi/?gwpx=abc")
+      : new Response(html, { status: 200 })) as unknown as typeof fetch);
+  try {
+    const res = await callWorker(app, "https://bl.example/www.instagram.com/share/BAQrAnQQgA", {
+      "User-Agent": DISCORD,
+    });
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('<meta property="og:url" content="https://www.instagram.com/p/DOBXTYNklfi/">');
+    expect(body).toContain('<meta property="og:image" content="https://bl.example/media/DOBXTYNklfi/1">');
+    expect(spy.mock.calls[0]?.[0]).toBe("https://www.instagram.com/share/BAQrAnQQgA");
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a crawler whose expanded share link has no preview lands on the cleaned expanded post", async () => {
+  const app = createWorker({ cache: () => fakeCache().cache });
+  const spy = spyOn(globalThis, "fetch").mockImplementation((async (input: string) =>
+    input.includes("/share/")
+      ? redirectTo(FB_REEL_LOC)
+      : new Response(null, { status: 500 })) as unknown as typeof fetch);
+  try {
+    const res = await callWorker(app, "https://bl.example/www.facebook.com/share/v/1HSGH1rf7o/", {
+      "User-Agent": DISCORD,
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://www.facebook.com/reel/1016339268064528");
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a crawler whose share link does not expand lands on the cleaned short link", async () => {
   const fake = fakeCache();
   const app = createWorker({ cache: () => fake.cache });
   const spy = stubFetch(() => Promise.reject(new TypeError("fetch failed")));
@@ -1736,7 +1774,7 @@ test("a crawler on a facebook share short link does not fetch", async () => {
     });
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("https://www.facebook.com/share/p/1Fu5ScGFUZ/");
-    expect(spy).toHaveBeenCalledTimes(0);
+    expect(spy).toHaveBeenCalledTimes(1);
   } finally {
     spy.mockRestore();
   }

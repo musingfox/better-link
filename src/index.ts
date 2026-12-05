@@ -166,16 +166,18 @@ async function shareRedirect(
   if (!isShareable(candidate) || candidate.hostname !== host.toLowerCase()) {
     return text(404, "not found");
   }
-  const cleaned = cleanUrl(candidate);
+  const crawler = isCrawler(userAgent);
+  const requested = cleanUrl(candidate);
+  const cleaned = crawler ? cleanUrl((await expandShareLink(requested)) ?? requested) : requested;
   const landing = landingUrl(cleaned);
   const own = ownPreview(cleaned);
-  if (isCrawler(userAgent) && own?.platform === "instagram") {
+  if (crawler && own?.platform === "instagram") {
     return instagramOg(requestUrl, landing, own.shortcode, own.index, deps);
   }
-  if (isCrawler(userAgent) && own?.platform === "facebook") {
+  if (crawler && own?.platform === "facebook") {
     return facebookOg(requestUrl, cleaned, deps);
   }
-  const fixed = isCrawler(userAgent) ? fixServiceUrl(cleaned) : null;
+  const fixed = crawler ? fixServiceUrl(cleaned) : null;
   return Response.redirect((fixed ?? landing).href, 302);
 }
 
