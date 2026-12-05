@@ -23,7 +23,7 @@ better-link produces two kinds of links. Pick based on whether you want better-l
 | How to get it | `GET /?url=<url>&raw=1` | `GET /?url=<url>`, or replace `https://` with `https://link.example/` |
 | What you get | `https://www.instagram.com/p/ABC/` | `https://link.example/www.instagram.com/p/ABC/` |
 | Tracking parameters | Removed | Removed |
-| `/share/` short links | Expanded | Expanded (via `/?url=` only) |
+| `/share/` short links | Expanded | Expanded |
 | Preview in chat apps | Whatever the platform gives you, often none for Instagram / Facebook | og preview from better-link or a fix service |
 | Depends on better-link after sharing | No, it is the platform's own URL | Yes, every open goes through the Worker |
 
@@ -54,7 +54,7 @@ curl 'https://link.example/?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FABC%2F%3Fi
 # https://link.example/www.instagram.com/p/ABC/
 ```
 
-You can also skip the API and replace `https://` in the original URL with `https://link.example/`. This also strips tracking parameters, but does not expand `/share/` short links.
+You can also skip the API and replace `https://` in the original URL with `https://link.example/`. This also strips tracking parameters. A `/share/` short link written this way is expanded only when a crawler fetches it; a person is redirected to the short link itself.
 
 The `url` parameter must be percent-encoded in both modes. The examples assume the Worker is deployed at `https://link.example`.
 

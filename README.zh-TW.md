@@ -23,7 +23,7 @@ better-link 產生兩種連結，差別在分享出去之後還要不要經過 b
 | 取得方式 | `GET /?url=<網址>&raw=1` | `GET /?url=<網址>`，或把 `https://` 換成 `https://link.example/` |
 | 得到的網址 | `https://www.instagram.com/p/ABC/` | `https://link.example/www.instagram.com/p/ABC/` |
 | 追蹤碼 | 清掉 | 清掉 |
-| `/share/` 短連結 | 展開 | 展開（僅限 `/?url=`） |
+| `/share/` 短連結 | 展開 | 展開 |
 | 聊天軟體預覽 | 平台原本給什麼就是什麼，Instagram / Facebook 常常沒有 | better-link 或修正服務產生的 og 預覽 |
 | 分享後是否依賴 better-link | 否，就是平台自己的網址 | 是，每次打開都經過 Worker |
 
@@ -54,7 +54,7 @@ curl 'https://link.example/?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FABC%2F%3Fi
 # https://link.example/www.instagram.com/p/ABC/
 ```
 
-也可以不呼叫 API，直接把原網址的 `https://` 換成 `https://link.example/`。這條路徑同樣會清追蹤碼，但不展開 `/share/` 短連結。
+也可以不呼叫 API，直接把原網址的 `https://` 換成 `https://link.example/`。這條路徑同樣會清追蹤碼。用這種寫法的 `/share/` 短連結只在爬蟲來抓時展開；真人點開會轉到短連結本身。
 
 兩種模式的 `url` 參數都要 percent-encode。範例以部署網域 `https://link.example` 為例。
 
