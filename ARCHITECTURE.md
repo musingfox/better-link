@@ -2,7 +2,7 @@
 
 ## Bird's-eye view
 
-better-link is a single Cloudflare Worker with three kinds of request. A conversion (`GET /?url=`) returns a cleaned share link. A share link (`GET /<original host>/<path>`) sends people to the cleaned original URL and gives crawlers a preview. A media request (`GET /media/...`) redirects to a freshly signed CDN URL. For Instagram and Facebook the Worker fetches and parses the post itself; for other platforms in the fix-service table it hands crawlers to a fix service.
+better-link is a single Cloudflare Worker with three kinds of request. A conversion (`GET /?url=`) returns a cleaned share link. A share link (`GET /<original host>/<path>`) sends people to the cleaned original URL and gives crawlers a preview. A media request (`GET /media/...`) redirects to a freshly signed CDN URL. For Instagram, Facebook and Threads posts the Worker fetches and parses the post itself; for other platforms in the fix-service table it hands crawlers to a fix service.
 
 ## Codemap
 
@@ -13,6 +13,7 @@ better-link is a single Cloudflare Worker with three kinds of request. A convers
 - `src/fix-services.ts` maps other platforms to fix services (`fixServiceUrl`).
 - `src/instagram.ts` fetches the `/embed/captioned/` page and parses it into a `Post` (`instagramPost`, `parseEmbed`). The `Post` and `PostCache` types live here.
 - `src/facebook.ts` fetches `plugins/post.php` and `plugins/video.php` and parses them into a `Post` (`facebookPost`, `facebookVideo`).
+- `src/threads.ts` reads a Threads post's og card as `facebookexternalhit` (`threadsCard`, `parseThreadsCard`); it is not cached.
 - `src/og.ts` renders a `Post` into og and twitter card HTML (`renderOgPage`), with the whole post in an `<article>` body that the Telegram Instant View template `docs/telegram-instant-view.iv` reads.
 - `cloudflare.config.ts` holds the Worker settings that `cf` reads. It declares the `SHARED_LINKS` KV binding only when the build variable `LOG_SHARED_LINKS` is `1`.
 - `src/shared-link-log.ts` (`logSharedLink`) writes one record per successful `GET /?url=` to `env.SHARED_LINKS` through `ctx.waitUntil`, after waiting up to 10 seconds for `summarize`. Without the binding it does nothing.

@@ -9,8 +9,8 @@
 Instagram 和 Facebook 的連結貼到 Discord、Telegram 常常沒有預覽，或帶著 `igsh`、`fbclid` 這類追蹤碼。better-link 是一個 Cloudflare Worker，負責三件事：
 
 - 清掉追蹤碼，展開 Instagram / Facebook 的 `/share/` 短連結。
-- 對 Instagram 貼文與 Facebook 貼文、影片，由 Worker 自己抓資料產生 og 預覽頁，多圖貼文可指定第幾張。
-- 對 X / Twitter、TikTok、Bluesky、Reddit、Pixiv，把爬蟲轉給現成的修正服務；Threads 的爬蟲直接轉到原貼文，由原站的預覽顯示內容。
+- 對 Instagram 貼文、Facebook 貼文與影片、Threads 貼文，由 Worker 自己抓資料產生 og 預覽頁，多圖貼文可指定第幾張。
+- 對 X / Twitter、TikTok、Bluesky、Reddit、Pixiv，把爬蟲轉給現成的修正服務。
 
 提供兩種模式：只清理網址，或另外產生能正常 embed 的分享連結，見下方說明。
 
@@ -44,7 +44,7 @@ curl 'https://link.example/?url=https%3A%2F%2Fx.com%2Fjack%2Fstatus%2F20%3Fs%3D2
 
 - Instagram 貼文、Facebook 貼文與影片：Worker 自己抓貼文，回 og / twitter card HTML。Instagram 多圖貼文可在網址後加 `/<n>` 指定第 n 張（1 起算）。
 - X / Twitter、TikTok、Bluesky、Reddit、Pixiv：302 到現成的修正服務，由它產生 embed。
-- Threads：302 到清理後的原貼文。
+- Threads 貼文：Worker 自己向 Threads 讀取貼文卡片，回傳 og / twitter card HTML，卡片圖經過 `/media/`。其他 Threads 頁面：302 到清理後的原網址。
 - 其他網站：302 回清理後的原網址，預覽不會比原網址好。
 
 一般瀏覽器一律 302 回清理後的原網址，不會看到中間頁。抓取或解析失敗時爬蟲也拿到同一個 302：最差情況是沒有預覽，而不是錯誤頁。

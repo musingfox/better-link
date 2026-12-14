@@ -455,3 +455,73 @@ test("a facebook reel media url is not found when the cache binding throws", asy
   expect(res.status).toBe(404);
   expect(await res.text()).toBe("not found");
 });
+
+const THREADS_SHARE = "https://bl.example/www.threads.com/@enno_cheng/post/Dg6nmJJI6mW";
+const THREADS_MEDIA = "https://bl.example/media/www.threads.com/@enno_cheng/post/Dg6nmJJI6mW";
+
+function threadsFixture(): Promise<string> {
+  return Bun.file(new URL("./fixtures/threads/post-Dg6nmJJI6mW.html", import.meta.url)).text();
+}
+
+test("a threads og page does not embed a cdn address", async () => {
+  const html = await threadsFixture();
+  const app = createWorker({ cache: () => fakeCache().cache });
+  const spy = spyOn(globalThis, "fetch").mockImplementation((() => htmlResponse(html)) as unknown as typeof fetch);
+  try {
+    const res = await call(app, THREADS_SHARE, { "User-Agent": DISCORD });
+    const body = await res.text();
+    expect(body).not.toContain("fbcdn");
+    expect(body).not.toContain("scontent");
+    expect(body).toContain(`<meta property="og:image" content="${THREADS_MEDIA}">`);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a threads media url redirects to the current signed card image", async () => {
+  const html = await threadsFixture();
+  const app = createWorker({ cache: () => fakeCache().cache });
+  const spy = spyOn(globalThis, "fetch").mockImplementation((() => htmlResponse(html)) as unknown as typeof fetch);
+  try {
+    const res = await call(app, THREADS_MEDIA);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")?.startsWith("https://scontent.ftpe7-1.fna.fbcdn.net/v/t39.92108-6/939392000_")).toBe(true);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]?.[0]).toBe("https://www.threads.com/@enno_cheng/post/Dg6nmJJI6mW");
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a threads media url is not found when the page has no card", async () => {
+  const app = createWorker({ cache: () => fakeCache().cache });
+  const spy = spyOn(globalThis, "fetch").mockImplementation((() => htmlResponse("<html></html>")) as unknown as typeof fetch);
+  try {
+    const res = await call(app, THREADS_MEDIA);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("location")).toBeNull();
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a threads media url that is not a post is not found without a fetch", async () => {
+  for (const url of [
+    "https://bl.example/media/www.threads.com/@zuck",
+    "https://bl.example/media/www.threads.com/@zuck/post/CuP48CiS5sx/extra",
+    "https://bl.example/media/www.threads.com.evil.example/@zuck/post/CuP48CiS5sx",
+  ]) {
+    const app = createWorker({ cache: () => fakeCache().cache });
+    const spy = spyOn(globalThis, "fetch").mockImplementation(
+      (() => Promise.reject(new TypeError("fetch failed"))) as unknown as typeof fetch,
+    );
+    try {
+      const res = await call(app, url);
+      expect(res.status).toBe(404);
+      expect(spy).toHaveBeenCalledTimes(0);
+    } finally {
+      spy.mockRestore();
+    }
+  }
+});

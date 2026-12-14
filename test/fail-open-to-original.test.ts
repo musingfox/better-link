@@ -349,3 +349,28 @@ test("a crawler is redirected when the facebook cache entry is not json", async 
     spy.mockRestore();
   }
 });
+
+const THREADS_SHARE = "https://bl.example/www.threads.com/@enno_cheng/post/Dg6nmJJI6mW?xmt=abc";
+const THREADS_POST = "https://www.threads.com/@enno_cheng/post/Dg6nmJJI6mW";
+
+test("a crawler is redirected when threads returns 500", async () => {
+  await expectOpen(() => Promise.resolve(new Response(null, { status: 500 })), 1, THREADS_SHARE, THREADS_POST);
+});
+
+test("a crawler is redirected when threads answers a 2xx other than 200", async () => {
+  const html = await Bun.file(new URL("./fixtures/threads/post-Dg6nmJJI6mW.html", import.meta.url)).text();
+  await expectOpen(() => Promise.resolve(new Response(html, { status: 203 })), 1, THREADS_SHARE, THREADS_POST);
+});
+
+test("a crawler is redirected when the threads fetch fails", async () => {
+  await expectOpen(() => Promise.reject(new TypeError("fetch failed")), 1, THREADS_SHARE, THREADS_POST);
+});
+
+test("a crawler is redirected when the threads page has no card image", async () => {
+  await expectOpen(
+    () => Promise.resolve(new Response('<meta property="og:title" content="a on Threads" />', { status: 200 })),
+    1,
+    THREADS_SHARE,
+    THREADS_POST,
+  );
+});
