@@ -9,8 +9,8 @@ Turns social media post URLs into clean share links that show a proper preview i
 Instagram and Facebook links pasted into Discord or Telegram often show no preview, or carry tracking parameters such as `igsh` and `fbclid`. better-link is a Cloudflare Worker that does three things:
 
 - Strips tracking parameters and expands Instagram / Facebook `/share/` short links.
-- For Instagram posts and Facebook posts and videos, fetches the data itself and serves an og preview page. For multi-image posts you can pick which image to show.
-- For X / Twitter, TikTok, Bluesky, Reddit and Pixiv, hands crawlers off to existing fix services; Threads crawlers go to the original post, whose own preview shows the content.
+- For Instagram posts, Facebook posts and videos, and Threads posts, fetches the data itself and serves an og preview page. For multi-image posts you can pick which image to show.
+- For X / Twitter, TikTok, Bluesky, Reddit and Pixiv, hands crawlers off to existing fix services.
 
 It offers two modes: clean the URL only, or also get a share link that embeds properly. See below.
 
@@ -44,7 +44,7 @@ Returns a link on the better-link domain. When a chat app's crawler fetches it, 
 
 - Instagram posts, Facebook posts and videos: the Worker fetches the post itself and returns og / twitter card HTML. For multi-image Instagram posts, append `/<n>` to pick the n-th image (1-based).
 - X / Twitter, TikTok, Bluesky, Reddit, Pixiv: 302 to an existing fix service that renders the embed.
-- Threads: 302 to the cleaned original post.
+- Threads posts: the Worker reads the post card from Threads itself and returns og / twitter card HTML; the card image goes through `/media/`. Other Threads pages: 302 to the cleaned original URL.
 - Everything else: 302 to the cleaned original URL, so no better preview than the original.
 
 Regular browsers always get a 302 to the cleaned original URL and never see an intermediate page. If fetching or parsing fails, crawlers also get that 302: the worst case is a missing preview, never an error page.
