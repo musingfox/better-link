@@ -600,12 +600,57 @@ test("a discord crawler on pixiv is redirected to the fix service", async () => 
   expect(res.headers.get("location")).toBe("https://phixiv.net/en/artworks/150105774");
 });
 
-test("a discord crawler on threads is redirected to the cleaned original post", async () => {
-  const res = await call("https://bl.example/www.threads.com/@zuck/post/CuP48CiS5sx?xmt=abc", {
-    "User-Agent": DISCORD,
-  });
-  expect(res.status).toBe(302);
-  expect(res.headers.get("location")).toBe("https://www.threads.com/@zuck/post/CuP48CiS5sx");
+const THREADS_POST = "https://www.threads.com/@enno_cheng/post/Dg6nmJJI6mW";
+
+function threadsFixture(): Promise<string> {
+  return Bun.file(new URL("./fixtures/threads/post-Dg6nmJJI6mW.html", import.meta.url)).text();
+}
+
+test("a telegram crawler on a threads post gets an og page with the card through this service", async () => {
+  const html = await threadsFixture();
+  const spy = stubFetch(() => Promise.resolve(new Response(html, { status: 200 })));
+  try {
+    const res = await call(`https://bl.example/www.threads.com/@enno_cheng/post/Dg6nmJJI6mW?xmt=abc`, {
+      "User-Agent": "TelegramBot (like TwitterBot)",
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    const body = await res.text();
+    expect(body).toContain('<meta property="og:title" content="鄭宜農 Enno Cheng (@enno_cheng) on Threads">');
+    expect(body).toContain('<meta property="og:description" content="地獄開局是要發新歌預告的時候');
+    expect(body).toContain(`<meta property="og:image" content="https://bl.example/media/www.threads.com/@enno_cheng/post/Dg6nmJJI6mW">`);
+    expect(body).toContain(`<meta property="og:url" content="${THREADS_POST}">`);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]?.[0]).toBe(THREADS_POST);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a crawler on a threads profile is redirected to it without a fetch", async () => {
+  const spy = stubFetch(() => Promise.reject(new TypeError("fetch failed")));
+  try {
+    const res = await call("https://bl.example/www.threads.com/@zuck?xmt=abc", { "User-Agent": DISCORD });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://www.threads.com/@zuck");
+    expect(spy).toHaveBeenCalledTimes(0);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("a person on a threads post is redirected to it without a fetch", async () => {
+  const spy = stubFetch(() => Promise.reject(new TypeError("fetch failed")));
+  try {
+    const res = await call("https://bl.example/www.threads.com/@zuck/post/CuP48CiS5sx?xmt=abc", {
+      "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://www.threads.com/@zuck/post/CuP48CiS5sx");
+    expect(spy).toHaveBeenCalledTimes(0);
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 test("a telegram crawler keeps the functional query on the fix service", async () => {

@@ -1,4 +1,4 @@
-import { cleanUrl, INSTAGRAM_HOSTS } from "./clean";
+import { cleanUrl, INSTAGRAM_HOSTS, THREADS_HOSTS } from "./clean";
 import { isCrawler } from "./crawler";
 import { FACEBOOK_HOSTS, expandShareLink, isShareable } from "./expand";
 import { facebookPost, facebookVideo, isFacebookPostUrl, isFacebookVideoUrl } from "./facebook";
@@ -8,6 +8,7 @@ import { renderOgPage } from "./og";
 import { logSharedLink } from "./shared-link-log";
 import { hasSharedLinkLog, sharedLinkLogPage } from "./shared-link-log-page";
 import { summarize } from "./summary";
+import { isThreadsPostUrl, threadsCard, type ThreadsCard } from "./threads";
 
 const CONVERT_HINT = "pass a percent-encoded http(s) URL as ?url=";
 const IV_HINT = "pass the hex rhash of your Telegram Instant View template as &iv=";
@@ -148,6 +149,26 @@ async function instagramOg(
   return new Response(page, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
+async function loadThreadsCard(url: URL): Promise<ThreadsCard | null> {
+  try {
+    return await threadsCard(url);
+  } catch {
+    return null;
+  }
+}
+
+async function threadsOg(requestUrl: URL, cleaned: URL): Promise<Response> {
+  const card = await loadThreadsCard(cleaned);
+  if (!card) return Response.redirect(cleaned.href, 302);
+  const page = renderOgPage({
+    title: card.title,
+    description: card.description,
+    url: cleaned.href,
+    image: `${requestUrl.origin}/media/${cleaned.hostname}${cleaned.pathname}${cleaned.search}`,
+  });
+  return new Response(page, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
 async function shareRedirect(
   requestUrl: URL,
   userAgent: string | null,
@@ -177,22 +198,38 @@ async function shareRedirect(
   if (crawler && own?.platform === "facebook") {
     return facebookOg(requestUrl, cleaned, deps);
   }
+  if (crawler && isThreadsPostUrl(cleaned)) return threadsOg(requestUrl, cleaned);
   const fixed = crawler ? fixServiceUrl(cleaned) : null;
   return Response.redirect((fixed ?? landing).href, 302);
 }
 
-const FACEBOOK_MEDIA = /^\/media\/([^/]+)(\/.*)$/;
+const HOST_MEDIA = /^\/media\/([^/]+)(\/.*)$/;
 
 async function mediaRedirect(
   requestUrl: URL,
   deps: { cache: () => PostCache },
 ): Promise<Response> {
-  const facebook = FACEBOOK_MEDIA.exec(requestUrl.pathname);
-  if (facebook?.[1] !== undefined && facebook[2] !== undefined && FACEBOOK_HOSTS.has(facebook[1])) {
-    const host = facebook[1];
+  const hostMedia = HOST_MEDIA.exec(requestUrl.pathname);
+  if (hostMedia?.[1] !== undefined && hostMedia[2] !== undefined && THREADS_HOSTS.has(hostMedia[1])) {
+    let post: URL;
+    try {
+      post = new URL(`https://${hostMedia[1]}${hostMedia[2]}${requestUrl.search}`);
+    } catch {
+      return text(404, "not found");
+    }
+    if (post.hostname !== hostMedia[1] || !isThreadsPostUrl(post)) return text(404, "not found");
+    const card = await loadThreadsCard(post);
+    if (!card) return text(404, "not found");
+    return new Response(null, {
+      status: 302,
+      headers: { Location: card.image, "Cache-Control": "no-store" },
+    });
+  }
+  if (hostMedia?.[1] !== undefined && hostMedia[2] !== undefined && FACEBOOK_HOSTS.has(hostMedia[1])) {
+    const host = hostMedia[1];
     let canonical: URL;
     try {
-      canonical = new URL(`https://${host}${facebook[2]}${requestUrl.search}`);
+      canonical = new URL(`https://${host}${hostMedia[2]}${requestUrl.search}`);
     } catch {
       return text(404, "not found");
     }
