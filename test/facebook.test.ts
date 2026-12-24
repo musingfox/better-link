@@ -407,15 +407,21 @@ test("a paragraph closed by its parent adds no blank line", async () => {
   expect(post?.caption).toBe("ab");
 });
 
+// CPU time (user + system) of this process in ms; wall-clock readings flake when the machine is busy.
+function cpuMs(): number {
+  const { user, system } = process.cpuUsage();
+  return (user + system) / 1000;
+}
+
 test("an unterminated message tag stays within the cpu budget", async () => {
   const page = SHELL + "<div " + 'data-testid="post_message" '.repeat(4000);
   const warmup = await parsePostPage(page);
   expect(warmup === null || warmup.caption === "").toBe(true);
   const samples: number[] = [];
   for (let i = 0; i < 5; i++) {
-    const start = performance.now();
+    const start = cpuMs();
     const post = await parsePostPage(page);
-    samples.push(performance.now() - start);
+    samples.push(cpuMs() - start);
     expect(post === null || post.caption === "").toBe(true);
   }
   samples.sort((a, b) => a - b);
@@ -430,9 +436,9 @@ test("a deeply nested message stays within the cpu budget", async () => {
   expect((await parsePostPage(page))?.caption).toBe("x");
   const samples: number[] = [];
   for (let i = 0; i < 5; i++) {
-    const start = performance.now();
+    const start = cpuMs();
     const post = await parsePostPage(page);
-    samples.push(performance.now() - start);
+    samples.push(cpuMs() - start);
     expect(post?.caption).toBe("x");
   }
   samples.sort((a, b) => a - b);
