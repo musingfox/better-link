@@ -193,6 +193,27 @@ test("xmt is kept on hosts other than threads", () => {
   expect(cleanUrl(new URL("https://example.com/?xmt=1")).href).toBe("https://example.com/?xmt=1");
 });
 
+test("reddit drops the share parameter share_id on every reddit host", () => {
+  expect(cleanUrl(new URL("https://www.reddit.com/r/bun/comments/abc123/title/?share_id=Xy-12_ab&context=3")).href).toBe(
+    "https://www.reddit.com/r/bun/comments/abc123/title/?context=3",
+  );
+  expect(cleanUrl(new URL("https://redd.it/abc123?SHARE_ID=x")).href).toBe("https://redd.it/abc123");
+  expect(cleanUrl(new URL("https://old.reddit.com/r/bun/?share_id=x")).href).toBe("https://old.reddit.com/r/bun/");
+});
+
+test("tiktok drops the share parameters _r and _t on every tiktok host", () => {
+  expect(cleanUrl(new URL("https://www.tiktok.com/@user/video/123?_r=1&_t=ZS-abc&lang=en")).href).toBe(
+    "https://www.tiktok.com/@user/video/123?lang=en",
+  );
+  expect(cleanUrl(new URL("https://vm.tiktok.com/ZMabc/?_R=1&_T=x")).href).toBe("https://vm.tiktok.com/ZMabc/");
+});
+
+test("share_id, _r and _t are kept on hosts other than reddit and tiktok", () => {
+  expect(cleanUrl(new URL("https://example.com/?share_id=1&_r=2&_t=3")).href).toBe("https://example.com/?share_id=1&_r=2&_t=3");
+  expect(cleanUrl(new URL("https://www.tiktok.com/?share_id=1")).href).toBe("https://www.tiktok.com/?share_id=1");
+  expect(cleanUrl(new URL("https://www.reddit.com/?_r=1&_t=2")).href).toBe("https://www.reddit.com/?_r=1&_t=2");
+});
+
 test("telegram's instant view tg_rhash is removed like a tracking parameter", () => {
   expect(cleanUrl(new URL("https://www.facebook.com/story.php?story_fbid=1&id=2&tg_rhash=9d9dcd0763add6")).href).toBe(
     "https://www.facebook.com/story.php?story_fbid=1&id=2",
