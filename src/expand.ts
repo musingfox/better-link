@@ -36,7 +36,13 @@ function probe(t: URL): URL {
 }
 
 function blockedDestination(pathname: string): boolean {
-  return pathname.startsWith("/unsupportedbrowser") || pathname.startsWith("/accounts/login");
+  return (
+    pathname.startsWith("/unsupportedbrowser") ||
+    pathname.startsWith("/accounts/login") ||
+    pathname === "/login" ||
+    pathname === "/login.php" ||
+    pathname.startsWith("/login/")
+  );
 }
 
 function trustedLocation(from: URL, next: URL): boolean {

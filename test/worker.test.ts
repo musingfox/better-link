@@ -494,6 +494,22 @@ test("an unsupported-browser redirect converts from the cleaned short link", asy
   }
 });
 
+test("a facebook login redirect converts from the cleaned short link", async () => {
+  const spy = stubFetch(() =>
+    Promise.resolve(redirectTo("https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fp%2F1Fu5ScGFUZ%2F")),
+  );
+  try {
+    const res = await call(
+      `https://bl.example/?url=${encodeURIComponent("https://www.facebook.com/share/p/1Fu5ScGFUZ/?mibextid=abc")}`,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(await res.text()).toBe("https://bl.example/www.facebook.com/share/p/1Fu5ScGFUZ/");
+  } finally {
+    spy.mockRestore();
+  }
+});
+
 test("share-link expansion sends only the fixed upstream user agent", async () => {
   const spy = stubFetch(() => Promise.resolve(redirectTo(FB_POST_LOC)));
   try {
