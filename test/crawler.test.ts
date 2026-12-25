@@ -67,3 +67,15 @@ test("an empty user agent is not a crawler", () => {
 test("a missing user agent is not a crawler", () => {
   expect(isCrawler(null)).toBe(false);
 });
+
+test("the linkedin in-app browser on iphone is not a crawler", () => {
+  expect(
+    isCrawler(
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.29.1",
+    ),
+  ).toBe(false);
+});
+
+test("linkedin's preview bot is still a crawler", () => {
+  expect(isCrawler("LinkedInBot/1.0")).toBe(true);
+});
