@@ -282,6 +282,12 @@ test("a positive integer at 2^53 is the video width", async () => {
   expect(item?.kind === "video" ? item.width : null).toBe(9007199254740992);
 });
 
+// CPU time (user + system) of this process in ms; wall-clock readings flake when the machine is busy.
+function cpuMs(): number {
+  const { user, system } = process.cpuUsage();
+  return (user + system) / 1000;
+}
+
 function medianOf(samples: number[]): number {
   const sorted = [...samples].sort((a, b) => a - b);
   return sorted[2] ?? Number.POSITIVE_INFINITY;
@@ -291,9 +297,9 @@ async function timedMedian(html: string): Promise<number> {
   await parseVideoPage(html);
   const samples: number[] = [];
   for (let i = 0; i < 5; i++) {
-    const start = performance.now();
+    const start = cpuMs();
     await parseVideoPage(html);
-    samples.push(performance.now() - start);
+    samples.push(cpuMs() - start);
   }
   return medianOf(samples);
 }
