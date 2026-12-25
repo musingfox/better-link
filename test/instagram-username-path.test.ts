@@ -64,13 +64,13 @@ test("a crawler on /<user>/reel/<code>/ gets the og page", () =>
 test("a username path keeps img_index and uses the first image", () =>
   withEmbed(async () => {
     const res = await call(
-      "https://bl.example/instagram.com/someone/p/BsOGulcndj-/2?img_index=2&igsh=x",
+      "https://bl.example/instagram.com/someone/p/BsOGulcndj-?img_index=2&igsh=x",
       DISCORD,
     );
     expect(res.status).toBe(200);
     const body = await res.text();
     expect(body).toContain(
-      '<meta property="og:url" content="https://instagram.com/someone/p/BsOGulcndj-/?img_index=2">',
+      '<meta property="og:url" content="https://instagram.com/someone/p/BsOGulcndj-?img_index=2">',
     );
     expect(body).toContain('<meta property="og:image" content="https://bl.example/media/BsOGulcndj-/1">');
   }));

@@ -13,14 +13,15 @@ import { isThreadsPostUrl, threadsCard, type ThreadsCard } from "./threads";
 const CONVERT_HINT = "pass a percent-encoded http(s) URL as ?url=";
 const IV_HINT = "pass the hex rhash of your Telegram Instant View template as &iv=";
 const RHASH = /^[0-9a-f]+$/i;
-const ITEM_SUFFIX = /^\/(p|reel)\/([^/]+)\/([1-9]\d?)\/?$/;
+const ITEM_SUFFIX =
+  /^((?:\/(?!(?:share|stories|p|reel|reels)\/)[A-Za-z0-9_.]+)?\/(?:p|reel)\/[^/]+)\/[1-9]\d?\/?$/;
 
 function landingUrl(cleaned: URL): URL {
   if (!INSTAGRAM_HOSTS.has(cleaned.hostname)) return cleaned;
   const match = ITEM_SUFFIX.exec(cleaned.pathname);
-  if (match?.[1] === undefined || match[2] === undefined) return cleaned;
+  if (match?.[1] === undefined) return cleaned;
   const landing = new URL(cleaned.href);
-  landing.pathname = `/${match[1]}/${match[2]}/`;
+  landing.pathname = `${match[1]}/`;
   return landing;
 }
 const MEDIA_PATH = /^\/media\/([^/]+)\/([1-9]\d?)$/;
