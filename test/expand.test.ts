@@ -313,6 +313,21 @@ test("an instagram login redirect fails the expansion", async () => {
   ).toBe(1);
 });
 
+test.each([
+  "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fp%2F1Fu5ScGFUZ%2F",
+  "https://www.facebook.com/login.php?next=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fp%2F1Fu5ScGFUZ%2F",
+  "https://m.facebook.com/login/",
+  "https://www.facebook.com/login/device-based/regular/login/",
+])("a facebook login redirect fails the expansion: %s", async (location) => {
+  expect(await rejected("https://www.facebook.com/share/p/1Fu5ScGFUZ/", location)).toBe(1);
+});
+
+test("a facebook path that only starts with login still expands", async () => {
+  const { fetcher } = recording([redirect("https://www.facebook.com/loginfoo/posts/1")]);
+  const result = await expandShareLink(new URL("https://www.facebook.com/share/p/1Fu5ScGFUZ/"), fetcher);
+  expect(result?.href).toBe("https://www.facebook.com/loginfoo/posts/1");
+});
+
 test("an http location fails the expansion", async () => {
   expect(
     await rejected(
