@@ -22,6 +22,19 @@ export const THREADS_HOSTS = new Set(["threads.net", "www.threads.net", "threads
 const INSTAGRAM_PARAMS = new Set(["img_index"]);
 const X_SHARE_PARAMS = new Set(["s", "t"]);
 const THREADS_SHARE_PARAMS = new Set(["xmt"]);
+const REDDIT_HOSTS = new Set([
+  "reddit.com",
+  "www.reddit.com",
+  "old.reddit.com",
+  "new.reddit.com",
+  "m.reddit.com",
+  "np.reddit.com",
+  "sh.reddit.com",
+  "redd.it",
+]);
+const REDDIT_SHARE_PARAMS = new Set(["share_id"]);
+const TIKTOK_HOSTS = new Set(["tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"]);
+const TIKTOK_SHARE_PARAMS = new Set(["_r", "_t"]);
 const YOUTUBE_PARAMS = new Set(["v", "t", "list", "index"]);
 
 const BLOCKED_NAMES = new Set([
@@ -58,6 +71,8 @@ function keepSegment(hostname: string, name: string): boolean {
   if (YOUTUBE_HOSTS.has(hostname)) return YOUTUBE_PARAMS.has(name);
   if (X_HOSTS.has(hostname) && X_SHARE_PARAMS.has(name.toLowerCase())) return false;
   if (THREADS_HOSTS.has(hostname) && THREADS_SHARE_PARAMS.has(name.toLowerCase())) return false;
+  if (REDDIT_HOSTS.has(hostname) && REDDIT_SHARE_PARAMS.has(name.toLowerCase())) return false;
+  if (TIKTOK_HOSTS.has(hostname) && TIKTOK_SHARE_PARAMS.has(name.toLowerCase())) return false;
   return !blocked(name);
 }
 
