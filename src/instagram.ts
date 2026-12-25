@@ -128,7 +128,10 @@ export function shortcodeOfMediaId(id: string): string | null {
   return shortcode;
 }
 
-const POST_PATH = /^\/(p|reel)\/([^/]+)(?:\/([1-9]\d?))?\/?$/;
+// An optional account may precede /p/ or /reel/. Reserved first segments are not accounts:
+// /share/p/<code> is a short link and /stories/<account>/<id> is a story.
+const POST_PATH =
+  /^(?:\/(?!(?:share|stories|p|reel|reels)\/)[A-Za-z0-9_.]+)?\/(p|reel)\/([^/]+)(?:\/([1-9]\d?))?\/?$/;
 const STORY_PATH = /^\/stories\/([^/]+)\/([^/]+)\/?$/;
 
 export function instagramShortcode(pathname: string): { shortcode: string; index: number } | null {
